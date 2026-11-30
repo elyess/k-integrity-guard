@@ -5,32 +5,32 @@
  */
 
 /* Third-party section wrapper */
-.kig-third-party-section {
+.kintgu-third-party-section {
 	margin-top: 40px;
 	padding-top: 20px;
 	border-top: 1px solid #dcdcde;
 }
 
-.kig-third-party-section h2 {
+.kintgu-third-party-section h2 {
 	margin-top: 0;
 	margin-bottom: 8px;
 	font-size: 1.3em;
 	line-height: 1.4;
 }
 
-.kig-third-party-section .description {
+.kintgu-third-party-section .description {
 	margin-bottom: 20px;
 }
 
 /* Third-party plugins table wrapper */
-.kig-third-party-table-wrapper {
+.kintgu-third-party-table-wrapper {
 	width: 100%;
 	max-width: 100%;
 	overflow-x: auto;
 }
 
 /* Ensure table takes full width */
-.kig-third-party-table-wrapper .wp-list-table {
+.kintgu-third-party-table-wrapper .wp-list-table {
 	width: 100%;
 	max-width: 100%;
 	table-layout: fixed;
@@ -65,8 +65,8 @@
 }
 
 /* Status column styling */
-.kig-status,
-.kig-theme-status {
+.kintgu-status,
+.kintgu-theme-status {
 	display: inline-block;
 }
 
@@ -82,8 +82,8 @@
 }
 
 /* Generate button styling */
-.kig-generate,
-.kig-theme-generate {
+.kintgu-generate,
+.kintgu-theme-generate {
 	white-space: nowrap;
 	font-size: 13px;
 	padding: 4px 8px;
@@ -91,7 +91,7 @@
 }
 
 /* Checkbox labels */
-.kig-third-party-table-wrapper label {
+.kintgu-third-party-table-wrapper label {
 	margin: 0;
 }
 
@@ -128,14 +128,14 @@
 }
 
 @media screen and (max-width: 782px) {
-	.kig-third-party-table-wrapper {
+	.kintgu-third-party-table-wrapper {
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
 	}
 
 	/* More compact buttons on mobile */
-	.kig-generate,
-	.kig-theme-generate {
+	.kintgu-generate,
+	.kintgu-theme-generate {
 		font-size: 12px;
 		padding: 3px 6px;
 	}

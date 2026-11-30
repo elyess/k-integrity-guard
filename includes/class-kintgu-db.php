@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Manages the custom database table for scan history.
  */
-class KIG_DB {
+class KINTGU_DB {
 
 	/**
 	 * Database table version for upgrades.
@@ -22,17 +22,17 @@ class KIG_DB {
 	/**
 	 * Option name for storing database version.
 	 */
-	const DB_VERSION_OPTION = 'kig_db_version';
+	const DB_VERSION_OPTION = 'kintgu_db_version';
 
 	/**
 	 * Cache group for scan counts.
 	 */
-	const CACHE_GROUP = 'kig_scan_counts';
+	const CACHE_GROUP = 'kintgu_scan_counts';
 
 	/**
 	 * Cache group for scan objects.
 	 */
-	const CACHE_GROUP_SCANS = 'kig_scans';
+	const CACHE_GROUP_SCANS = 'kintgu_scans';
 
 	/**
 	 * Get the full table name with WordPress prefix.
@@ -41,7 +41,7 @@ class KIG_DB {
 	 */
 	public static function get_table_name() {
 		global $wpdb;
-		return $wpdb->prefix . 'kig_scan_history';
+		return $wpdb->prefix . 'kintgu_scan_history';
 	}
 
 	/**
@@ -75,6 +75,42 @@ class KIG_DB {
 		dbDelta( $sql );
 
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
+	}
+
+	/**
+	 * Create the table on any site that lacks it, such as after a network activation or for a site added later.
+	 *
+	 * Also carries data over from versions before 1.2.1, which used the "kig" prefix.
+	 *
+	 * @return void
+	 */
+	public static function maybe_upgrade() {
+		global $wpdb;
+
+		if ( self::DB_VERSION === get_option( self::DB_VERSION_OPTION ) ) {
+			return;
+		}
+
+		foreach ( array( 'options', 'last_scan_result', 'show_first_scan_notice' ) as $name ) {
+			$old = get_option( 'kig_' . $name );
+			if ( false !== $old && false === get_option( 'kintgu_' . $name ) ) {
+				update_option( 'kintgu_' . $name, $old );
+			}
+			delete_option( 'kig_' . $name );
+		}
+		delete_option( 'kig_db_version' );
+		wp_clear_scheduled_hook( 'kig_daily_scan' );
+
+		$old_table = $wpdb->prefix . 'kig_scan_history';
+		$new_table = self::get_table_name();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( $old_table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $old_table ) ) )
+			&& null === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $new_table ) ) ) ) {
+			$wpdb->query( 'RENAME TABLE `' . esc_sql( $old_table ) . '` TO `' . esc_sql( $new_table ) . '`' );
+		}
+		// phpcs:enable
+
+		self::create_table();
 	}
 
 	/**
@@ -128,7 +164,7 @@ class KIG_DB {
 			'created_by'   => absint( $data['created_by'] ),
 		);
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kig_scans cache group where it matters.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kintgu_scans cache group where it matters.
 		$result = $wpdb->insert(
 			self::get_table_name(),
 			$insert_data,
@@ -279,7 +315,7 @@ class KIG_DB {
 		}
 
 		$table_name = self::get_table_name();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kig_scans cache group where it matters.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kintgu_scans cache group where it matters.
 		$scan       = $wpdb->get_row(
 			$wpdb->prepare( "SELECT * FROM " . esc_sql( $table_name ) . " WHERE id = %d", $scan_id ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery
 			ARRAY_A
@@ -312,7 +348,7 @@ class KIG_DB {
 			return false;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kig_scans cache group where it matters.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kintgu_scans cache group where it matters.
 		$result = $wpdb->delete(
 			self::get_table_name(),
 			array( 'id' => $scan_id ),
@@ -399,7 +435,7 @@ class KIG_DB {
 		// scan_date is stored in site-local time (current_time( 'mysql' )), so compare in site time.
 		$date       = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - $days * DAY_IN_SECONDS ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kig_scans cache group where it matters.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kintgu_scans cache group where it matters.
 		$result = $wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM " . esc_sql( $table_name ) . " WHERE scan_date < %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -430,7 +466,7 @@ class KIG_DB {
 		global $wpdb;
 		$table_name = self::get_table_name();
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kig_scans cache group where it matters.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin table; results are cached in the kintgu_scans cache group where it matters.
 		$results = $wpdb->get_results(
 			"SELECT status, COUNT(*) as count FROM " . esc_sql( $table_name ) . " GROUP BY status", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery
 			ARRAY_A

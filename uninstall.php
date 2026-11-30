@@ -14,28 +14,28 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  *
  * @return void
  */
-function kig_uninstall_site() {
+function kintgu_uninstall_site() {
 	global $wpdb;
 
-	foreach ( array( 'kig_options', 'kig_last_scan_result', 'kig_db_version', 'kig_show_first_scan_notice' ) as $option ) {
+	foreach ( array( 'kintgu_options', 'kintgu_last_scan_result', 'kintgu_db_version', 'kintgu_show_first_scan_notice', 'kintgu_storage_key' ) as $option ) {
 		delete_option( $option );
 	}
 
-	// Covers kig_changed_plugins/themes, scan job and core checksum cache transients.
+	// Covers kintgu_changed_plugins/themes, scan job and core checksum cache transients.
 	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->prepare(
 			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-			$wpdb->esc_like( '_transient_kig_' ) . '%',
-			$wpdb->esc_like( '_transient_timeout_kig_' ) . '%'
+			$wpdb->esc_like( '_transient_kintgu_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_kintgu_' ) . '%'
 		)
 	);
 
-	$wpdb->query( 'DROP TABLE IF EXISTS ' . esc_sql( $wpdb->prefix . 'kig_scan_history' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared
+	$wpdb->query( 'DROP TABLE IF EXISTS ' . esc_sql( $wpdb->prefix . 'kintgu_scan_history' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared
 
-	wp_clear_scheduled_hook( 'kig_daily_scan' );
+	wp_clear_scheduled_hook( 'kintgu_daily_scan' );
 
 	$uploads = wp_upload_dir( null, false );
-	kig_uninstall_rmdir( trailingslashit( $uploads['basedir'] ) . 'k-integrity-guard' );
+	kintgu_uninstall_rmdir( trailingslashit( $uploads['basedir'] ) . 'k-integrity-guard' );
 }
 
 /**
@@ -44,7 +44,7 @@ function kig_uninstall_site() {
  * @param string $dir Absolute path.
  * @return void
  */
-function kig_uninstall_rmdir( $dir ) {
+function kintgu_uninstall_rmdir( $dir ) {
 	if ( ! is_dir( $dir ) || is_link( $dir ) ) {
 		return;
 	}
@@ -64,14 +64,14 @@ function kig_uninstall_rmdir( $dir ) {
 }
 
 if ( is_multisite() ) {
-	foreach ( array( 'kig_options', 'kig_last_scan_result', 'kig_db_version', 'kig_show_first_scan_notice' ) as $option ) {
-		delete_site_option( $option );
+	foreach ( array( 'kintgu_options', 'kintgu_last_scan_result', 'kintgu_db_version', 'kintgu_show_first_scan_notice', 'kintgu_storage_key' ) as $kintgu_option ) {
+		delete_site_option( $kintgu_option );
 	}
-	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $site_id ) {
-		switch_to_blog( $site_id );
-		kig_uninstall_site();
+	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $kintgu_site_id ) {
+		switch_to_blog( $kintgu_site_id );
+		kintgu_uninstall_site();
 		restore_current_blog();
 	}
 } else {
-	kig_uninstall_site();
+	kintgu_uninstall_site();
 }

@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// This view is included inside a class method, so its variables are local, not global.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 $scan_date = mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $scan['scan_date'] );
 $results   = is_array( $scan['results'] ) ? $scan['results'] : array();
 $targets   = is_array( $scan['targets'] ) ? $scan['targets'] : array();
@@ -24,7 +27,7 @@ $targets   = is_array( $scan['targets'] ) ? $scan['targets'] : array();
 		</a>
 	</p>
 
-	<div class="kig-scan-detail">
+	<div class="kintgu-scan-detail">
 		<table class="widefat fixed striped">
 			<tbody>
 				<tr>
@@ -36,9 +39,9 @@ $targets   = is_array( $scan['targets'] ) ? $scan['targets'] : array();
 					<td>
 						<?php
 						if ( 'cron' === $scan['context'] ) {
-							echo '<span class="kig-context-badge kig-context-cron">' . esc_html__( 'Scheduled', 'k-integrity-guard' ) . '</span>';
+							echo '<span class="kintgu-context-badge kintgu-context-cron">' . esc_html__( 'Scheduled', 'k-integrity-guard' ) . '</span>';
 						} else {
-							echo '<span class="kig-context-badge kig-context-manual">' . esc_html__( 'Manual', 'k-integrity-guard' ) . '</span>';
+							echo '<span class="kintgu-context-badge kintgu-context-manual">' . esc_html__( 'Manual', 'k-integrity-guard' ) . '</span>';
 						}
 						?>
 					</td>
@@ -49,13 +52,13 @@ $targets   = is_array( $scan['targets'] ) ? $scan['targets'] : array();
 						<?php
 						switch ( $scan['status'] ) {
 							case 'success':
-								echo '<span class="kig-status-badge kig-status-success">' . esc_html__( 'Success', 'k-integrity-guard' ) . '</span>';
+								echo '<span class="kintgu-status-badge kintgu-status-success">' . esc_html__( 'Success', 'k-integrity-guard' ) . '</span>';
 								break;
 							case 'warning':
-								echo '<span class="kig-status-badge kig-status-warning">' . esc_html__( 'Warning', 'k-integrity-guard' ) . '</span>';
+								echo '<span class="kintgu-status-badge kintgu-status-warning">' . esc_html__( 'Warning', 'k-integrity-guard' ) . '</span>';
 								break;
 							case 'error':
-								echo '<span class="kig-status-badge kig-status-error">' . esc_html__( 'Error', 'k-integrity-guard' ) . '</span>';
+								echo '<span class="kintgu-status-badge kintgu-status-error">' . esc_html__( 'Error', 'k-integrity-guard' ) . '</span>';
 								break;
 						}
 						?>
@@ -118,7 +121,7 @@ $targets   = is_array( $scan['targets'] ) ? $scan['targets'] : array();
 						continue;
 					} ?>
 
-					<div class="kig-item-detail" style="margin: 15px 0; padding: 15px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9;">
+					<div class="kintgu-item-detail" style="margin: 15px 0; padding: 15px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9;">
 						<h4 style="margin-top: 0;">
 							<?php echo esc_html( $item['name'] ?? __( 'Unknown', 'k-integrity-guard' ) ); ?>
 							<?php if ( isset( $item['version'] ) ) : ?>
@@ -198,40 +201,3 @@ $targets   = is_array( $scan['targets'] ) ? $scan['targets'] : array();
 		<?php endforeach; ?>
 	</div>
 </div>
-
-<style>
-.kig-status-badge {
-	display: inline-block;
-	padding: 3px 8px;
-	border-radius: 3px;
-	font-size: 12px;
-	font-weight: 600;
-}
-.kig-status-success {
-	background-color: #d4edda;
-	color: #155724;
-}
-.kig-status-warning {
-	background-color: #fff3cd;
-	color: #856404;
-}
-.kig-status-error {
-	background-color: #f8d7da;
-	color: #721c24;
-}
-
-.kig-context-badge {
-	display: inline-block;
-	padding: 3px 8px;
-	border-radius: 3px;
-	font-size: 12px;
-}
-.kig-context-manual {
-	background-color: #cfe2ff;
-	color: #084298;
-}
-.kig-context-cron {
-	background-color: #e7e9ee;
-	color: #41464b;
-}
-</style>

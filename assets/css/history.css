@@ -1,0 +1,54 @@
+.kintgu-status-badge {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 3px;
+	font-size: 12px;
+	font-weight: 600;
+}
+.kintgu-status-success {
+	background-color: #d4edda;
+	color: #155724;
+}
+.kintgu-status-warning {
+	background-color: #fff3cd;
+	color: #856404;
+}
+.kintgu-status-error {
+	background-color: #f8d7da;
+	color: #721c24;
+}
+.kintgu-status-unknown {
+	background-color: #e2e3e5;
+	color: #383d41;
+}
+
+.kintgu-context-badge {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 3px;
+	font-size: 12px;
+}
+.kintgu-context-manual {
+	background-color: #cfe2ff;
+	color: #084298;
+}
+.kintgu-context-cron {
+	background-color: #e7e9ee;
+	color: #41464b;
+}
+
+.kintgu-issues-badge {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 3px;
+	font-size: 12px;
+	font-weight: 600;
+}
+.kintgu-issues-none {
+	background-color: #d4edda;
+	color: #155724;
+}
+.kintgu-issues-found {
+	background-color: #fff3cd;
+	color: #856404;
+}
