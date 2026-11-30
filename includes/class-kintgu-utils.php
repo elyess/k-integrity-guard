@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class KIG_Utils {
+class KINTGU_Utils {
 
 	/**
 	 * Detect installed plugins and whether they are from WordPress.org.
@@ -147,7 +147,19 @@ class KIG_Utils {
 	public static function checksums_dir() {
 		$uploads = wp_upload_dir();
 		$base    = trailingslashit( $uploads['basedir'] ) . 'k-integrity-guard';
-		$dir     = $base . '/checksums';
+
+		// A random folder name keeps snapshots private where the server ignores .htaccess (e.g. nginx).
+		$key = get_option( 'kintgu_storage_key' );
+		if ( ! is_string( $key ) || ! preg_match( '/^[a-z0-9]{32}$/', $key ) ) {
+			$key = strtolower( wp_generate_password( 32, false ) );
+			update_option( 'kintgu_storage_key', $key, false );
+		}
+		$dir = $base . '/checksums-' . $key;
+
+		// Snapshots from 1.2.0 and earlier used a fixed folder name.
+		if ( is_dir( $base . '/checksums' ) && ! is_dir( $dir ) ) {
+			rename( $base . '/checksums', $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
 		wp_mkdir_p( $dir );
 
 		// The uploads folder is public: block directory listing and direct access to snapshots.
@@ -234,7 +246,7 @@ class KIG_Utils {
 		}
 		$plugins = get_plugins();
 		if ( ! isset( $plugins[ $plugin_file ] ) ) {
-			return new WP_Error( 'kig_not_found', __( 'Plugin not found.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_not_found', __( 'Plugin not found.', 'k-integrity-guard' ) );
 		}
 
 		$algo = 'sha256';
@@ -255,7 +267,7 @@ class KIG_Utils {
 		$path = self::checksum_path( $plugin_file );
 
 		if ( false === file_put_contents( $path, $json ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
-			return new WP_Error( 'kig_write_failed', __( 'Failed to write checksum file.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_write_failed', __( 'Failed to write checksum file.', 'k-integrity-guard' ) );
 		}
 
 		return $path;
@@ -416,7 +428,7 @@ class KIG_Utils {
 	public static function generate_theme_checksum_json( $stylesheet ) {
 		$theme = wp_get_theme( $stylesheet );
 		if ( ! $theme->exists() ) {
-			return new WP_Error( 'kig_theme_not_found', __( 'Theme not found.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_theme_not_found', __( 'Theme not found.', 'k-integrity-guard' ) );
 		}
 
 		$algo = 'sha256';
@@ -434,7 +446,7 @@ class KIG_Utils {
 		$path = self::theme_checksum_path( $stylesheet );
 
 		if ( false === file_put_contents( $path, $json ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
-			return new WP_Error( 'kig_write_failed', __( 'Failed to write checksum file.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_write_failed', __( 'Failed to write checksum file.', 'k-integrity-guard' ) );
 		}
 
 		return $path;

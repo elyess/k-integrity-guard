@@ -16,7 +16,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 /**
  * Scan history list table.
  */
-class KIG_History_Table extends WP_List_Table {
+class KINTGU_History_Table extends WP_List_Table {
 
 
 
@@ -85,7 +85,7 @@ class KIG_History_Table extends WP_List_Table {
 		$current    = isset( $_GET['scan_status'] ) ? sanitize_key( $_GET['scan_status'] ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		// Get counts.
-		$counts = KIG_DB::get_scan_counts();
+		$counts = KINTGU_DB::get_scan_counts();
 
 		$views = array(
 			'all' => sprintf(
@@ -149,7 +149,7 @@ class KIG_History_Table extends WP_List_Table {
 			'status'   => $status,
 		);
 
-		$data = KIG_DB::get_scans( $args );
+		$data = KINTGU_DB::get_scans( $args );
 
 		$this->items = $data['items'];
 
@@ -226,10 +226,10 @@ class KIG_History_Table extends WP_List_Table {
 		$context = sanitize_key( $item['context'] );
 
 		if ( 'cron' === $context ) {
-			return '<span class="kig-context-badge kig-context-cron">' . esc_html__( 'Scheduled', 'k-integrity-guard' ) . '</span>';
+			return '<span class="kintgu-context-badge kintgu-context-cron">' . esc_html__( 'Scheduled', 'k-integrity-guard' ) . '</span>';
 		}
 
-		return '<span class="kig-context-badge kig-context-manual">' . esc_html__( 'Manual', 'k-integrity-guard' ) . '</span>';
+		return '<span class="kintgu-context-badge kintgu-context-manual">' . esc_html__( 'Manual', 'k-integrity-guard' ) . '</span>';
 	}
 
 	/**
@@ -279,10 +279,10 @@ class KIG_History_Table extends WP_List_Table {
 		$total = absint( $item['total_issues'] );
 
 		if ( 0 === $total ) {
-			return '<span class="kig-issues-badge kig-issues-none">0</span>';
+			return '<span class="kintgu-issues-badge kintgu-issues-none">0</span>';
 		}
 
-		return '<span class="kig-issues-badge kig-issues-found">' . esc_html( number_format_i18n( $total ) ) . '</span>';
+		return '<span class="kintgu-issues-badge kintgu-issues-found">' . esc_html( number_format_i18n( $total ) ) . '</span>';
 	}
 
 	/**
@@ -296,13 +296,13 @@ class KIG_History_Table extends WP_List_Table {
 
 		switch ( $status ) {
 			case 'success':
-				return '<span class="kig-status-badge kig-status-success">' . esc_html__( 'Success', 'k-integrity-guard' ) . '</span>';
+				return '<span class="kintgu-status-badge kintgu-status-success">' . esc_html__( 'Success', 'k-integrity-guard' ) . '</span>';
 			case 'warning':
-				return '<span class="kig-status-badge kig-status-warning">' . esc_html__( 'Warning', 'k-integrity-guard' ) . '</span>';
+				return '<span class="kintgu-status-badge kintgu-status-warning">' . esc_html__( 'Warning', 'k-integrity-guard' ) . '</span>';
 			case 'error':
-				return '<span class="kig-status-badge kig-status-error">' . esc_html__( 'Error', 'k-integrity-guard' ) . '</span>';
+				return '<span class="kintgu-status-badge kintgu-status-error">' . esc_html__( 'Error', 'k-integrity-guard' ) . '</span>';
 			default:
-				return '<span class="kig-status-badge kig-status-unknown">' . esc_html__( 'Unknown', 'k-integrity-guard' ) . '</span>';
+				return '<span class="kintgu-status-badge kintgu-status-unknown">' . esc_html__( 'Unknown', 'k-integrity-guard' ) . '</span>';
 		}
 	}
 

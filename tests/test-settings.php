@@ -1,11 +1,11 @@
 <?php
 /**
- * Tests for KIG_Settings::sanitize().
+ * Tests for KINTGU_Settings::sanitize().
  *
  * @package K_Integrity_Guard
  */
 
-class Test_KIG_Settings extends WP_UnitTestCase {
+class Test_KINTGU_Settings extends WP_UnitTestCase {
 
 	private function saved() {
 		return array(
@@ -23,9 +23,9 @@ class Test_KIG_Settings extends WP_UnitTestCase {
 	}
 
 	public function test_third_party_section_keeps_general() {
-		update_option( KIG_Settings::OPTION, $this->saved() );
+		update_option( KINTGU_Settings::OPTION, $this->saved() );
 
-		$out = ( new KIG_Settings() )->sanitize(
+		$out = ( new KINTGU_Settings() )->sanitize(
 			array(
 				'_section'    => 'third_party',
 				'third_party' => array( 'ignore' => array( 'baz/baz.php' => 'on' ) ),
@@ -40,9 +40,9 @@ class Test_KIG_Settings extends WP_UnitTestCase {
 	}
 
 	public function test_general_section_keeps_ignore_maps() {
-		update_option( KIG_Settings::OPTION, $this->saved() );
+		update_option( KINTGU_Settings::OPTION, $this->saved() );
 
-		$out = ( new KIG_Settings() )->sanitize(
+		$out = ( new KINTGU_Settings() )->sanitize(
 			array(
 				'_section' => 'general',
 				'targets'  => array( 'core' => 'on', 'third_party_themes' => 'on' ),

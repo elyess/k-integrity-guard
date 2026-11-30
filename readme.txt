@@ -5,7 +5,7 @@ Tags: security, integrity, malware, checksum, file monitoring
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Detect tampered WordPress core, plugin and theme files by comparing them with of
 
 Attackers who get into a WordPress site usually leave something behind: a changed core file, a backdoor in a plugin, a new PHP file in a theme. K'Integrity Guard finds these changes. It compares the files on your server with known-good fingerprints (checksums) and lists every file that was modified, removed or added.
 
-K'Integrity Guard only reads files. It never changes, quarantines or deletes anything, so it is safe to run on a live site.
+K'Integrity Guard never changes, quarantines or deletes the files it checks, so it is safe to run on a live site. It writes only its own data: settings and scan history in the database, and the snapshots you create in its folder in `wp-content/uploads`. Scan history older than 90 days is deleted automatically.
 
 = What it checks =
 
@@ -59,7 +59,7 @@ Both services are run by WordPress.org: [privacy policy](https://wordpress.org/a
 
 = Does the plugin change my files? =
 
-No. It only reads files and compares their checksums. It never modifies, moves or deletes anything on your site.
+No. It reads your core, plugin and theme files and compares their checksums. It never modifies, moves or deletes them. The only data it writes or deletes is its own: its settings, its scan history and its snapshot files.
 
 = A scan found differences. What should I do? =
 
@@ -83,7 +83,7 @@ It is a PHP file that is not part of WordPress (or of the plugin or theme), for 
 
 = Where are snapshots stored? =
 
-In `wp-content/uploads/k-integrity-guard/checksums/`. The plugin adds an `index.php` and an `.htaccess` file there to block direct web access on Apache servers. On Nginx, block access to that folder in your server configuration if you do not want snapshots to be publicly readable.
+In a folder with a random name inside `wp-content/uploads/k-integrity-guard/`. The plugin adds an `index.php` and an `.htaccess` file there to block direct web access on Apache servers. On Nginx, block access to that folder in your server configuration if you do not want snapshots to be publicly readable.
 
 = Does it work on multisite? =
 
@@ -101,6 +101,13 @@ Its settings, scan history table, cached data and snapshots are removed.
 4. The details of one scan.
 
 == Changelog ==
+
+= 1.2.1 =
+* Fix: on a network activation, the History page of other sites failed until their first scan.
+* Fix: core files were reported missing on sites that move the content or themes folder.
+* Improvement: snapshots are stored in a folder with a random name.
+* Improvement: notices appear only on the dashboard, plugin, theme and update screens, and on the plugin's own pages.
+* Change: the internal prefix is now "kintgu". Settings, scan history and snapshots are carried over automatically.
 
 = 1.2.0 =
 * New: snapshot checks for themes. WordPress.org publishes no theme checksums, so themes are now verified against your own snapshot.
@@ -133,6 +140,9 @@ Its settings, scan history table, cached data and snapshots are removed.
 * Initial release with scan dashboard, daily scheduling, and third-party checksum tools.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Works with relocated content folders and network activation. Your settings, history and snapshots are kept.
 
 = 1.2.0 =
 Fixes the empty History page, false alarms for plugins and themes, and settings being lost. Themes are now checked against snapshots: create them in Settings.

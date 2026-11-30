@@ -15,17 +15,17 @@ The user-facing description, FAQ and changelog are in [`readme.txt`](readme.txt)
 | Plugins hosted on WordPress.org | `downloads.wordpress.org/plugin-checksums/{slug}/{version}.json` |
 | Themes and third-party plugins | Local snapshots in `wp-content/uploads/k-integrity-guard/checksums/` |
 
-A scan runs as a job in small steps, so large sites do not hit PHP time limits. The admin page advances the job through AJAX. The daily WP-Cron event runs it in one go. Results go to the custom table `{prefix}kig_scan_history`. Scans older than 90 days are removed after each daily scan.
+A scan runs as a job in small steps, so large sites do not hit PHP time limits. The admin page advances the job through AJAX. The daily WP-Cron event runs it in one go. Results go to the custom table `{prefix}kintgu_scan_history`. Scans older than 90 days are removed after each daily scan.
 
 ## Code layout
 
 | Path | Purpose |
 | --- | --- |
 | `k-integrity-guard.php` | Bootstrap, admin menu, notices, history actions, activation and deactivation. |
-| `includes/class-kig-scan.php` | Scan jobs, core checks, the shared plugin and theme pipeline, AJAX endpoints and cron. |
-| `includes/class-kig-utils.php` | Plugin and theme source detection, snapshot files. |
-| `includes/class-kig-settings.php` | Settings API, snapshot tables and their AJAX actions. |
-| `includes/class-kig-db.php` | Scan history table. |
+| `includes/class-kintgu-scan.php` | Scan jobs, core checks, the shared plugin and theme pipeline, AJAX endpoints and cron. |
+| `includes/class-kintgu-utils.php` | Plugin and theme source detection, snapshot files. |
+| `includes/class-kintgu-settings.php` | Settings API, snapshot tables and their AJAX actions. |
+| `includes/class-kintgu-db.php` | Scan history table. |
 | `includes/views/` | Admin page templates. |
 | `uninstall.php` | Removes options, the table, transients and snapshots. |
 | `.wordpress-org/` | Banners, icons and screenshots for the WordPress.org listing. They are not part of the plugin zip. |

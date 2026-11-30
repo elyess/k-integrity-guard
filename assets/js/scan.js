@@ -10,23 +10,23 @@
 	var isArray = Array.isArray || $.isArray;
 
 	$( function () {
-		if ( typeof window.kigScan === 'undefined' ) {
+		if ( typeof window.kintguScan === 'undefined' ) {
 			return;
 		}
 
-		var settings = window.kigScan;
-		var form = $( '#kig-scan-form' );
+		var settings = window.kintguScan;
+		var form = $( '#kintgu-scan-form' );
 
 		if ( ! form.length ) {
 			return;
 		}
 
-		var startButton = $( '#kig-start-scan' );
-		var progressBar = $( '#kig-scan-progress' );
-		var statusText = $( '#kig-scan-status-text' );
-		var messageArea = $( '#kig-scan-message' );
-		var summaryArea = $( '#kig-scan-summary' );
-		var lastSummaryArea = $( '#kig-last-scan' );
+		var startButton = $( '#kintgu-start-scan' );
+		var progressBar = $( '#kintgu-scan-progress' );
+		var statusText = $( '#kintgu-scan-status-text' );
+		var messageArea = $( '#kintgu-scan-message' );
+		var summaryArea = $( '#kintgu-scan-summary' );
+		var lastSummaryArea = $( '#kintgu-last-scan' );
 
 		resetProgress();
 		renderPreviousSummary( settings.lastScan );
@@ -47,7 +47,7 @@
 
 			var payload = form.serializeArray();
 
-			payload.push( { name: 'action', value: 'kig_start_scan' } );
+			payload.push( { name: 'action', value: 'kintgu_start_scan' } );
 			payload.push( { name: 'nonce', value: settings.nonces.start } );
 
 			$.post( settings.ajaxUrl, payload )
@@ -68,7 +68,7 @@
 			}
 
 			$.post( settings.ajaxUrl, {
-				action: 'kig_scan_status',
+				action: 'kintgu_scan_status',
 				nonce: settings.nonces.status,
 				job: state.job,
 			} )
@@ -233,13 +233,13 @@
 
 		var target = container || summaryArea;
 		var label = settings.text[ labelKey ] ? settings.text[ labelKey ].replace( '%d', items.length ) : '';
-		var wrapper = $( '<div class="kig-summary-group" />' );
+		var wrapper = $( '<div class="kintgu-summary-group" />' );
 
 		if ( label ) {
 			wrapper.append( $( '<p />' ).append( $( '<strong />' ).text( label ) ) );
 		}
 
-		var list = $( '<ul class="kig-summary-list" />' );
+		var list = $( '<ul class="kintgu-summary-list" />' );
 
 		items.slice( 0, MAX_LIST_ITEMS ).forEach( function ( item ) {
 			var file = extractFile( item );
@@ -250,7 +250,7 @@
 			var entry = $( '<li />' ).text( file );
 
 			if ( $.isPlainObject( item ) && item.actual && item.expected && item.actual !== item.expected ) {
-				entry.append( $( '<span class="kig-summary-hash" />' ).text( ' (' + item.actual + ')' ) );
+				entry.append( $( '<span class="kintgu-summary-hash" />' ).text( ' (' + item.actual + ')' ) );
 			}
 
 			list.append( entry );
@@ -271,9 +271,9 @@
 	}
 
 	function renderCoreSection( core ) {
-		var container = $( '<div class="kig-summary-section" />' );
+		var container = $( '<div class="kintgu-summary-section" />' );
 		var heading = settings.text.coreHeading || 'WordPress Core';
-		container.append( $( '<h3 class="kig-summary-heading" />' ).text( heading ) );
+		container.append( $( '<h3 class="kintgu-summary-heading" />' ).text( heading ) );
 
 		var modified = isArray( core.modified ) ? core.modified : [];
 		var missing = isArray( core.missing ) ? core.missing : [];
@@ -298,14 +298,14 @@
 	}
 
 	function renderTargetSection( heading, data ) {
-		var container = $( '<div class="kig-summary-section" />' );
-		container.append( $( '<h3 class="kig-summary-heading" />' ).text( heading || '' ) );
+		var container = $( '<div class="kintgu-summary-section" />' );
+		container.append( $( '<h3 class="kintgu-summary-heading" />' ).text( heading || '' ) );
 
 		var items = isArray( data.items ) ? data.items : [];
 		var hasContent = false;
 
 		items.forEach( function ( item ) {
-			var block = $( '<div class="kig-summary-extension-item" />' );
+			var block = $( '<div class="kintgu-summary-extension-item" />' );
 			var titleParts = [];
 
 			if ( item && item.name ) {
@@ -355,13 +355,13 @@
 
 		if ( isArray( data.skipped ) && data.skipped.length ) {
 			var skippedLabel = settings.text.skippedLabel ? settings.text.skippedLabel.replace( '%d', data.skipped.length ) : '';
-			var skippedWrapper = $( '<div class="kig-summary-group" />' );
+			var skippedWrapper = $( '<div class="kintgu-summary-group" />' );
 
 			if ( skippedLabel ) {
 				skippedWrapper.append( $( '<p />' ).append( $( '<strong />' ).text( skippedLabel ) ) );
 			}
 
-			var skippedList = $( '<ul class="kig-summary-list" />' );
+			var skippedList = $( '<ul class="kintgu-summary-list" />' );
 
 			data.skipped.slice( 0, MAX_LIST_ITEMS ).forEach( function ( entry ) {
 				if ( ! entry ) {
@@ -406,12 +406,12 @@
 			return false;
 		}
 
-		var wrapper = $( '<div class="kig-summary-group" />' );
+		var wrapper = $( '<div class="kintgu-summary-group" />' );
 		if ( label ) {
 			wrapper.append( $( '<p />' ).append( $( '<strong />' ).text( label ) ) );
 		}
 
-		var list = $( '<ul class="kig-summary-list" />' );
+		var list = $( '<ul class="kintgu-summary-list" />' );
 
 		entries.slice( 0, MAX_LIST_ITEMS ).forEach( function ( entry ) {
 			if ( ! entry ) {

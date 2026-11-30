@@ -9,10 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class KIG_Scan {
+class KINTGU_Scan {
 
-	const JOB_PREFIX = 'kig_scan_job_';
-	const OPTION_LAST_RESULT = 'kig_last_scan_result';
+	const JOB_PREFIX = 'kintgu_scan_job_';
+	const OPTION_LAST_RESULT = 'kintgu_last_scan_result';
 
 	private const JOB_TTL = 900;
 	private const CORE_CHUNK_SIZE = 75;
@@ -56,28 +56,28 @@ class KIG_Scan {
 	/**
 	 * Settings handler.
 	 *
-	 * @var KIG_Settings
+	 * @var KINTGU_Settings
 	 */
-	private KIG_Settings $settings;
+	private KINTGU_Settings $settings;
 
 	/**
 	 * Database handler.
 	 *
-	 * @var KIG_DB
+	 * @var KINTGU_DB
 	 */
-	private KIG_DB $db;
+	private KINTGU_DB $db;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param string        $plugin_file Main plugin file path.
 	 * @param string        $menu_slug   Scan menu slug.
-	 * @param KIG_Settings $settings    Settings instance.
+	 * @param KINTGU_Settings $settings    Settings instance.
 	 * @param string        $textdomain  Text domain.
 	 * @param string        $version     Plugin version.
-	 * @param KIG_DB       $db          Database handler instance.
+	 * @param KINTGU_DB       $db          Database handler instance.
 	 */
-	public function __construct( string $plugin_file, string $menu_slug, KIG_Settings $settings, string $version, KIG_DB $db ) {
+	public function __construct( string $plugin_file, string $menu_slug, KINTGU_Settings $settings, string $version, KINTGU_DB $db ) {
 		$this->plugin_file = $plugin_file;
 		$this->menu_slug   = $menu_slug;
 		$this->settings    = $settings;
@@ -85,9 +85,9 @@ class KIG_Scan {
 		$this->db          = $db;
 
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_action( 'wp_ajax_kig_start_scan', array( $this, 'handle_start_scan' ) );
-		add_action( 'wp_ajax_kig_scan_status', array( $this, 'handle_scan_status' ) );
-		add_action( 'kig_daily_scan', array( $this, 'run_scheduled_scan' ) );
+		add_action( 'wp_ajax_kintgu_start_scan', array( $this, 'handle_start_scan' ) );
+		add_action( 'wp_ajax_kintgu_scan_status', array( $this, 'handle_scan_status' ) );
+		add_action( 'kintgu_daily_scan', array( $this, 'run_scheduled_scan' ) );
 		add_action( 'init', array( $this, 'maybe_schedule_cron' ) );
 	}
 
@@ -101,7 +101,7 @@ class KIG_Scan {
 			return;
 		}
 
-		$handle = 'kig-scan';
+		$handle = 'kintgu-scan';
 		$src    = plugin_dir_url( $this->plugin_file ) . 'assets/js/scan.js';
 
 		wp_enqueue_script( $handle, $src, array( 'jquery' ), $this->version, true );
@@ -110,12 +110,12 @@ class KIG_Scan {
 
 		wp_localize_script(
 			$handle,
-			'kigScan',
+			'kintguScan',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonces'  => array(
-					'start'  => wp_create_nonce( 'kig_start_scan' ),
-					'status' => wp_create_nonce( 'kig_scan_status' ),
+					'start'  => wp_create_nonce( 'kintgu_start_scan' ),
+					'status' => wp_create_nonce( 'kintgu_scan_status' ),
 				),
 				'defaults' => array(
 					'targets' => $options['targets'],
@@ -198,7 +198,7 @@ class KIG_Scan {
 			wp_send_json_error( array( 'message' => __( 'Access denied.', 'k-integrity-guard' ) ), 403 );
 		}
 
-		check_ajax_referer( 'kig_start_scan', 'nonce' );
+		check_ajax_referer( 'kintgu_start_scan', 'nonce' );
 
 		$raw_targets = isset( $_POST['targets'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['targets'] ) ) : array();
 		$selected    = $this->resolve_targets( $raw_targets );
@@ -223,7 +223,7 @@ class KIG_Scan {
 			wp_send_json_error( array( 'message' => __( 'Access denied.', 'k-integrity-guard' ) ), 403 );
 		}
 
-		check_ajax_referer( 'kig_scan_status', 'nonce' );
+		check_ajax_referer( 'kintgu_scan_status', 'nonce' );
 
 		$job_id = isset( $_POST['job'] ) ? sanitize_text_field( wp_unslash( $_POST['job'] ) ) : '';
 
@@ -309,15 +309,15 @@ class KIG_Scan {
 	public function maybe_schedule_cron(): void {
 		$options   = $this->settings->get_options();
 		$enabled   = ! empty( $options['daily_scan_enabled'] );
-		$timestamp = wp_next_scheduled( 'kig_daily_scan' );
+		$timestamp = wp_next_scheduled( 'kintgu_daily_scan' );
 
 		if ( $enabled && false === $timestamp ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'kig_daily_scan' );
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'kintgu_daily_scan' );
 			return;
 		}
 
 		if ( ! $enabled && false !== $timestamp ) {
-			wp_unschedule_event( $timestamp, 'kig_daily_scan' );
+			wp_unschedule_event( $timestamp, 'kintgu_daily_scan' );
 		}
 	}
 
@@ -676,7 +676,7 @@ class KIG_Scan {
 		$state['notes']           = array();
 		foreach ( $allowed_theme_dirs as $i => $dir ) {
 			$slug     = substr( $dir, strlen( 'wp-content/themes/' ) );
-			$snapshot = 'index.php' === $slug ? null : KIG_Utils::read_theme_checksum_json( $slug );
+			$snapshot = 'index.php' === $slug ? null : KINTGU_Utils::read_theme_checksum_json( $slug );
 			if ( null === $snapshot ) {
 				continue;
 			}
@@ -722,7 +722,7 @@ class KIG_Scan {
 		$last_error = null;
 
 		foreach ( $candidates as $candidate ) {
-			$cache_key = 'kig_core_checksums_' . md5( $version . '|' . $candidate );
+			$cache_key = 'kintgu_core_checksums_' . md5( $version . '|' . $candidate );
 			$cached    = get_transient( $cache_key );
 
 			if ( is_array( $cached ) ) {
@@ -747,7 +747,7 @@ class KIG_Scan {
 
 			if ( 200 !== $code ) {
 				$last_error = new WP_Error(
-					'kig_http_error',
+					'kintgu_http_error',
 					sprintf(
 						/* translators: %s: HTTP status code. */
 						__( 'Unexpected response while fetching core checksums (%s).', 'k-integrity-guard' ),
@@ -761,17 +761,17 @@ class KIG_Scan {
 			$data = json_decode( $body, true );
 
 			if ( ! is_array( $data ) ) {
-				$last_error = new WP_Error( 'kig_invalid_response', __( 'Unable to parse checksum response.', 'k-integrity-guard' ) );
+				$last_error = new WP_Error( 'kintgu_invalid_response', __( 'Unable to parse checksum response.', 'k-integrity-guard' ) );
 				continue;
 			}
 
 			if ( empty( $data['checksums'] ) || ! is_array( $data['checksums'] ) ) {
 				if ( isset( $data['error'] ) && is_string( $data['error'] ) ) {
-					$last_error = new WP_Error( 'kig_remote_error', $data['error'] );
+					$last_error = new WP_Error( 'kintgu_remote_error', $data['error'] );
 					continue;
 				}
 
-				$last_error = new WP_Error( 'kig_missing_checksums', __( 'Checksum data was not provided by WordPress.org.', 'k-integrity-guard' ) );
+				$last_error = new WP_Error( 'kintgu_missing_checksums', __( 'Checksum data was not provided by WordPress.org.', 'k-integrity-guard' ) );
 				continue;
 			}
 
@@ -785,7 +785,7 @@ class KIG_Scan {
 			return $result;
 		}
 
-		return $last_error ? $last_error : new WP_Error( 'kig_checksum_unavailable', __( 'Unable to download WordPress core checksums.', 'k-integrity-guard' ) );
+		return $last_error ? $last_error : new WP_Error( 'kintgu_checksum_unavailable', __( 'Unable to download WordPress core checksums.', 'k-integrity-guard' ) );
 	}
 
 	/**
@@ -801,8 +801,6 @@ class KIG_Scan {
 	private function filter_core_checksums( array $checksums, array &$allowed_theme_dirs = array() ): array {
 		$filtered   = array();
 		$theme_dirs = array();
-		$root       = trailingslashit( ABSPATH );
-
 		foreach ( $checksums as $path => $hash ) {
 			$normalized = ltrim( wp_normalize_path( (string) $path ), '/' );
 
@@ -819,7 +817,7 @@ class KIG_Scan {
 
 					// A bundled theme the admin deleted must not be reported as missing.
 					if ( ! isset( $theme_dirs[ $theme_dir ] ) ) {
-						$theme_dirs[ $theme_dir ] = is_dir( $root . $theme_dir );
+						$theme_dirs[ $theme_dir ] = is_dir( self::core_disk_path( $theme_dir ) );
 					}
 
 					if ( ! $theme_dirs[ $theme_dir ] ) {
@@ -887,13 +885,12 @@ class KIG_Scan {
 		$checks = $checksums['checksums'];
 
 		$chunk_size = self::CORE_CHUNK_SIZE;
-		$root       = trailingslashit( ABSPATH );
 		$processed  = 0;
 
 		while ( $processed < $chunk_size && $pointer < $total ) {
 			$file     = $files[ $pointer ];
 			$expected = $checks[ $file ] ?? '';
-			$full     = $root . $file;
+			$full     = self::core_disk_path( $file );
 
 			if ( ! file_exists( $full ) ) {
 				$state['missing'][] = $file;
@@ -988,7 +985,7 @@ class KIG_Scan {
 			$dir      = 'wp-content/themes/' . $slug;
 			$theme    = wp_get_theme( $slug );
 			$root     = $theme->get_stylesheet_directory();
-			$snapshot = KIG_Utils::read_theme_checksum_json( $slug );
+			$snapshot = KINTGU_Utils::read_theme_checksum_json( $slug );
 			$result   = $this->compare_with_snapshot( $snapshot, $root, (string) $theme->get( 'Version' ) );
 
 			if ( is_wp_error( $result ) ) {
@@ -1449,7 +1446,7 @@ class KIG_Scan {
 		$items   = array();
 		$skipped = array();
 
-		foreach ( KIG_Utils::detect_plugin_sources() as $file => $info ) {
+		foreach ( KINTGU_Utils::detect_plugin_sources() as $file => $info ) {
 			$name    = $this->sanitize_extension_label( (string) ( $info['name'] ?? $file ) );
 			$version = (string) ( $info['version'] ?? '' );
 			$slug    = (string) ( $info['slug'] ?? '' );
@@ -1489,7 +1486,7 @@ class KIG_Scan {
 		$items   = array();
 		$skipped = array();
 
-		foreach ( KIG_Utils::detect_theme_sources() as $stylesheet => $info ) {
+		foreach ( KINTGU_Utils::detect_theme_sources() as $stylesheet => $info ) {
 			$theme = wp_get_theme( $stylesheet );
 			if ( ! $theme->exists() ) {
 				continue;
@@ -1506,7 +1503,7 @@ class KIG_Scan {
 				$skipped[] = $this->skipped_entry( $stylesheet, $name, __( 'Not available on WordPress.org.', 'k-integrity-guard' ) );
 			} elseif ( ! empty( $ignores[ $stylesheet ] ) ) {
 				$skipped[] = $this->skipped_entry( $stylesheet, $name, __( 'Ignored by user.', 'k-integrity-guard' ) );
-			} elseif ( null === KIG_Utils::read_theme_checksum_json( $stylesheet ) ) {
+			} elseif ( null === KINTGU_Utils::read_theme_checksum_json( $stylesheet ) ) {
 				$skipped[] = $this->skipped_entry( $stylesheet, $name, __( 'WordPress.org does not publish theme checksums. Generate a snapshot in Settings.', 'k-integrity-guard' ) );
 			} else {
 				$items[ $stylesheet ] = array(
@@ -1533,7 +1530,7 @@ class KIG_Scan {
 		$items   = array();
 		$skipped = array();
 
-		foreach ( KIG_Utils::detect_plugin_sources() as $file => $info ) {
+		foreach ( KINTGU_Utils::detect_plugin_sources() as $file => $info ) {
 			if ( ! empty( $info['is_wporg'] ) ) {
 				continue;
 			}
@@ -1542,7 +1539,7 @@ class KIG_Scan {
 
 			if ( ! empty( $ignores[ $file ] ) ) {
 				$skipped[] = $this->skipped_entry( $file, $name, __( 'Ignored by user.', 'k-integrity-guard' ) );
-			} elseif ( null === KIG_Utils::read_plugin_checksum_json( $file ) ) {
+			} elseif ( null === KINTGU_Utils::read_plugin_checksum_json( $file ) ) {
 				$skipped[] = $this->skipped_entry( $file, $name, __( 'No snapshot available. Generate one in Settings.', 'k-integrity-guard' ) );
 			} else {
 				$items[ $file ] = array(
@@ -1598,7 +1595,7 @@ class KIG_Scan {
 		$items   = array();
 		$skipped = array();
 
-		foreach ( KIG_Utils::detect_theme_sources() as $stylesheet => $info ) {
+		foreach ( KINTGU_Utils::detect_theme_sources() as $stylesheet => $info ) {
 			if ( ! empty( $info['is_wporg'] ) ) {
 				continue;
 			}
@@ -1607,7 +1604,7 @@ class KIG_Scan {
 
 			if ( ! empty( $ignores[ $stylesheet ] ) ) {
 				$skipped[] = $this->skipped_entry( $stylesheet, $name, __( 'Ignored by user.', 'k-integrity-guard' ) );
-			} elseif ( null === KIG_Utils::read_theme_checksum_json( $stylesheet ) ) {
+			} elseif ( null === KINTGU_Utils::read_theme_checksum_json( $stylesheet ) ) {
 				$skipped[] = $this->skipped_entry( $stylesheet, $name, __( 'No snapshot available. Generate one in Settings.', 'k-integrity-guard' ) );
 			} else {
 				$items[ $stylesheet ] = array(
@@ -1655,7 +1652,7 @@ class KIG_Scan {
 		}
 
 		if ( empty( $map ) ) {
-			return new WP_Error( 'kig_missing_plugin_checksums', __( 'Plugin checksums were not provided.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_missing_plugin_checksums', __( 'Plugin checksums were not provided.', 'k-integrity-guard' ) );
 		}
 
 		$root_info = $this->determine_plugin_root( $item['key'], $item['slug'] );
@@ -1671,7 +1668,7 @@ class KIG_Scan {
 	 */
 	private function verify_third_party_plugin( array $item ) {
 		$base     = dirname( $item['key'] );
-		$snapshot = KIG_Utils::read_plugin_checksum_json( $item['key'] );
+		$snapshot = KINTGU_Utils::read_plugin_checksum_json( $item['key'] );
 
 		if ( '.' === $base || '' === $base ) {
 			// Single-file plugin: check only its own file. Older snapshots hashed the whole plugins folder, so filter them too.
@@ -1684,7 +1681,7 @@ class KIG_Scan {
 
 		$root = trailingslashit( WP_PLUGIN_DIR ) . $base;
 		if ( ! is_dir( $root ) ) {
-			return new WP_Error( 'kig_plugin_path', __( 'Plugin directory could not be located.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_plugin_path', __( 'Plugin directory could not be located.', 'k-integrity-guard' ) );
 		}
 
 		return $this->compare_with_snapshot( $snapshot, $root, $item['version'] );
@@ -1701,10 +1698,10 @@ class KIG_Scan {
 	private function verify_theme_snapshot( array $item ) {
 		$root = wp_get_theme( $item['key'] )->get_stylesheet_directory();
 		if ( ! $root || ! is_dir( $root ) ) {
-			return new WP_Error( 'kig_theme_path', __( 'Theme directory could not be located.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_theme_path', __( 'Theme directory could not be located.', 'k-integrity-guard' ) );
 		}
 
-		return $this->compare_with_snapshot( KIG_Utils::read_theme_checksum_json( $item['key'] ), $root, $item['version'] );
+		return $this->compare_with_snapshot( KINTGU_Utils::read_theme_checksum_json( $item['key'] ), $root, $item['version'] );
 	}
 
 	/**
@@ -1720,7 +1717,7 @@ class KIG_Scan {
 	 */
 	private function compare_with_snapshot( $snapshot, string $root, string $version, bool $detect_added = true ) {
 		if ( ! is_array( $snapshot ) || empty( $snapshot['files'] ) || ! is_array( $snapshot['files'] ) ) {
-			return new WP_Error( 'kig_no_checksum', __( 'No checksum snapshot available.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_no_checksum', __( 'No checksum snapshot available.', 'k-integrity-guard' ) );
 		}
 
 		$result           = $this->compare_extension_files( $root, $snapshot['files'], (string) ( $snapshot['algorithm'] ?? 'md5' ), $detect_added );
@@ -1762,21 +1759,21 @@ class KIG_Scan {
 		$code = (int) wp_remote_retrieve_response_code( $request );
 		if ( 200 !== $code ) {
 			if ( 404 === $code ) {
-				return new WP_Error( 'kig_plugin_checksum_missing', __( 'Plugin checksums were not provided by WordPress.org.', 'k-integrity-guard' ) );
+				return new WP_Error( 'kintgu_plugin_checksum_missing', __( 'Plugin checksums were not provided by WordPress.org.', 'k-integrity-guard' ) );
 			}
 
-			return new WP_Error( 'kig_plugin_checksum_http', __( 'Unable to download plugin checksums.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_plugin_checksum_http', __( 'Unable to download plugin checksums.', 'k-integrity-guard' ) );
 		}
 
 		$body = wp_remote_retrieve_body( $request );
 		$data = json_decode( $body, true );
 
 		if ( ! is_array( $data ) ) {
-			return new WP_Error( 'kig_plugin_checksum_json', __( 'Unexpected plugin checksum response.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_plugin_checksum_json', __( 'Unexpected plugin checksum response.', 'k-integrity-guard' ) );
 		}
 
 		if ( empty( $data['files'] ) || ! is_array( $data['files'] ) ) {
-			return new WP_Error( 'kig_plugin_checksum_missing', __( 'Plugin checksums were not provided by WordPress.org.', 'k-integrity-guard' ) );
+			return new WP_Error( 'kintgu_plugin_checksum_missing', __( 'Plugin checksums were not provided by WordPress.org.', 'k-integrity-guard' ) );
 		}
 
 		return array(
@@ -2164,16 +2161,34 @@ class KIG_Scan {
 
 		foreach ( array_merge( array( 'wp-admin', 'wp-includes' ), $allowed_theme_dirs ) as $dir ) {
 			// Skips file entries such as wp-content/themes/index.php.
-			if ( ! is_dir( $root . $dir ) ) {
+			if ( ! is_dir( self::core_disk_path( $dir ) ) ) {
 				continue;
 			}
 
-			foreach ( $this->list_directory_files( $root . $dir ) as $relative ) {
+			foreach ( $this->list_directory_files( self::core_disk_path( $dir ) ) as $relative ) {
 				$files[] = $dir . '/' . $relative;
 			}
 		}
 
 		return $files;
+	}
+
+	/**
+	 * Absolute path on disk of a core checksum path, which is relative to the WordPress root.
+	 *
+	 * Checksum paths always use wp-content/, but sites may move the content or themes folder.
+	 *
+	 * @param string $path Checksum path, e.g. wp-includes/version.php or wp-content/themes/twentytwentyfive/style.css.
+	 * @return string
+	 */
+	private static function core_disk_path( string $path ): string {
+		if ( 0 === strpos( $path, 'wp-content/themes/' ) ) {
+			return trailingslashit( get_theme_root() ) . substr( $path, strlen( 'wp-content/themes/' ) );
+		}
+		if ( 0 === strpos( $path, 'wp-content/' ) ) {
+			return trailingslashit( WP_CONTENT_DIR ) . substr( $path, strlen( 'wp-content/' ) );
+		}
+		return ABSPATH . $path;
 	}
 
 	/**

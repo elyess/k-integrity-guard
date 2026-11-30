@@ -13,7 +13,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
 
-class KIG_Third_Party_Plugins_Table extends WP_List_Table {
+class KINTGU_Third_Party_Plugins_Table extends WP_List_Table {
 
 	/**
 	 * Raw items to render.
@@ -90,7 +90,7 @@ class KIG_Third_Party_Plugins_Table extends WP_List_Table {
 	}
 }
 
-class KIG_Third_Party_Themes_Table extends WP_List_Table {
+class KINTGU_Third_Party_Themes_Table extends WP_List_Table {
 
 	/**
 	 * Raw items to render.

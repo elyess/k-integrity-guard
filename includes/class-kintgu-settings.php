@@ -1,8 +1,8 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class KIG_Settings {
-    const OPTION = 'kig_options';       // single array option
+class KINTGU_Settings {
+    const OPTION = 'kintgu_options';       // single array option
     const PAGE   = 'k_integrity_guard_settings';      // settings page slug used by Settings API
 
 
@@ -11,8 +11,8 @@ class KIG_Settings {
         add_action('admin_init', [$this, 'register']);
         // Settings UI assets and AJAX.
         add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
-        add_action('wp_ajax_kig_generate_checksum', [$this, 'ajax_generate_checksum']);
-        add_action('wp_ajax_kig_generate_theme_checksum', [$this, 'ajax_generate_theme_checksum']);
+        add_action('wp_ajax_kintgu_generate_checksum', [$this, 'ajax_generate_checksum']);
+        add_action('wp_ajax_kintgu_generate_theme_checksum', [$this, 'ajax_generate_theme_checksum']);
     }
 
     /** Register Settings, Sections, Fields */
@@ -30,7 +30,7 @@ class KIG_Settings {
 
         // Section: General
         add_settings_section(
-            'kig_general',
+            'kintgu_general',
             __('General', 'k-integrity-guard'),
             function () {
                 echo '<p>' . esc_html__("Basic configuration for K'Integrity Guard.", 'k-integrity-guard') . '</p>';
@@ -44,12 +44,12 @@ class KIG_Settings {
             __('Enable daily scan', 'k-integrity-guard'),
             [$this, 'field_daily_scan_enabled'],
             self::PAGE,
-            'kig_general'
+            'kintgu_general'
         );
 
         // Section: Integrity Targets
         add_settings_section(
-            'kig_targets',
+            'kintgu_targets',
             __('Check integrity for', 'k-integrity-guard'),
             function () {
                 echo '<p>' . esc_html__('Choose what to include in integrity checks.', 'k-integrity-guard') . '</p>';
@@ -62,7 +62,7 @@ class KIG_Settings {
             __('Targets', 'k-integrity-guard'),
             [$this, 'field_targets'],
             self::PAGE,
-            'kig_targets'
+            'kintgu_targets'
         );
 
         // Note: Third-party plugins and themes sections are rendered separately in the view template
@@ -204,7 +204,7 @@ class KIG_Settings {
 
         // Enqueue CSS.
         wp_enqueue_style(
-            'kig-settings',
+            'kintgu-settings',
             $css_url,
             array(),
             K_Integrity_Guard::VERSION
@@ -212,7 +212,7 @@ class KIG_Settings {
 
         // Enqueue JavaScript.
         wp_enqueue_script(
-            'kig-settings',
+            'kintgu-settings',
             $script_url,
             array( 'jquery' ),
             K_Integrity_Guard::VERSION,
@@ -220,11 +220,11 @@ class KIG_Settings {
         );
 
         wp_localize_script(
-            'kig-settings',
-            'kigSettings',
+            'kintgu-settings',
+            'kintguSettings',
             array(
                 'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-                'nonce'   => wp_create_nonce( 'kig_generate_checksum' ),
+                'nonce'   => wp_create_nonce( 'kintgu_generate_checksum' ),
                 'l10n'    => array(
                     'upToDate' => __( 'Up to date', 'k-integrity-guard' ),
                     'working'  => __( 'Working…', 'k-integrity-guard' ),
@@ -242,13 +242,13 @@ class KIG_Settings {
      * @return void
      */
     public function field_third_party_list() {
-        if ( ! class_exists( 'KIG_Third_Party_Plugins_Table' ) ) {
-            require_once dirname( __FILE__ ) . '/class-kig-third-party-table.php';
+        if ( ! class_exists( 'KINTGU_Third_Party_Plugins_Table' ) ) {
+            require_once dirname( __FILE__ ) . '/class-kintgu-third-party-table.php';
         }
 
         $opts    = $this->get_options();
         $ignores = isset( $opts['third_party']['ignore'] ) ? $opts['third_party']['ignore'] : array();
-        $sources = KIG_Utils::detect_plugin_sources();
+        $sources = KINTGU_Utils::detect_plugin_sources();
 
         $items = array();
 
@@ -260,13 +260,13 @@ class KIG_Settings {
             $name    = '' !== $plugin['name'] ? $plugin['name'] : $file;
             $version = '' !== $plugin['version'] ? $plugin['version'] : __( 'Unknown', 'k-integrity-guard' );
 
-            $status_text = self::snapshot_status( null !== KIG_Utils::read_plugin_checksum_json( $file ), KIG_Utils::checksum_is_stale( $file ) );
+            $status_text = self::snapshot_status( null !== KINTGU_Utils::read_plugin_checksum_json( $file ), KINTGU_Utils::checksum_is_stale( $file ) );
 
             $items[] = array(
                 'name'    => esc_html( $name ),
                 'version' => esc_html( $version ),
                 'status'  => sprintf(
-                    '<span class="kig-status" data-plugin="%1$s">%2$s</span>',
+                    '<span class="kintgu-status" data-plugin="%1$s">%2$s</span>',
                     esc_attr( $file ),
                     esc_html( $status_text )
                 ),
@@ -278,14 +278,14 @@ class KIG_Settings {
                     esc_html__( 'Ignore', 'k-integrity-guard' )
                 ),
                 'action'  => sprintf(
-                    '<button type="button" class="button kig-generate" data-plugin="%1$s">%2$s</button> <span class="spinner" style="float:none;"></span>',
+                    '<button type="button" class="button kintgu-generate" data-plugin="%1$s">%2$s</button> <span class="spinner" style="float:none;"></span>',
                     esc_attr( $file ),
                     esc_html__( 'Update Checksum', 'k-integrity-guard' )
                 ),
             );
         }
 
-        $table = new KIG_Third_Party_Plugins_Table(
+        $table = new KINTGU_Third_Party_Plugins_Table(
             array(
                 'items' => $items,
             )
@@ -302,13 +302,13 @@ class KIG_Settings {
      * @return void
      */
     public function field_third_party_themes_list() {
-        if ( ! class_exists( 'KIG_Third_Party_Themes_Table' ) ) {
-            require_once dirname( __FILE__ ) . '/class-kig-third-party-table.php';
+        if ( ! class_exists( 'KINTGU_Third_Party_Themes_Table' ) ) {
+            require_once dirname( __FILE__ ) . '/class-kintgu-third-party-table.php';
         }
 
         $opts    = $this->get_options();
         $ignores = isset( $opts['third_party_themes']['ignore'] ) ? $opts['third_party_themes']['ignore'] : array();
-        $sources = KIG_Utils::detect_theme_sources();
+        $sources = KINTGU_Utils::detect_theme_sources();
 
         $items = array();
 
@@ -317,13 +317,13 @@ class KIG_Settings {
             $name    = '' !== $theme['name'] ? $theme['name'] : $stylesheet;
             $version = '' !== $theme['version'] ? $theme['version'] : __( 'Unknown', 'k-integrity-guard' );
 
-            $status_text = self::snapshot_status( null !== KIG_Utils::read_theme_checksum_json( $stylesheet ), KIG_Utils::theme_checksum_is_stale( $stylesheet ) );
+            $status_text = self::snapshot_status( null !== KINTGU_Utils::read_theme_checksum_json( $stylesheet ), KINTGU_Utils::theme_checksum_is_stale( $stylesheet ) );
 
             $items[] = array(
                 'name'    => esc_html( $name ),
                 'version' => esc_html( $version ),
                 'status'  => sprintf(
-                    '<span class="kig-theme-status" data-theme="%1$s">%2$s</span>',
+                    '<span class="kintgu-theme-status" data-theme="%1$s">%2$s</span>',
                     esc_attr( $stylesheet ),
                     esc_html( $status_text )
                 ),
@@ -335,14 +335,14 @@ class KIG_Settings {
                     esc_html__( 'Ignore', 'k-integrity-guard' )
                 ),
                 'action'  => sprintf(
-                    '<button type="button" class="button kig-theme-generate" data-theme="%1$s">%2$s</button> <span class="spinner" style="float:none;"></span>',
+                    '<button type="button" class="button kintgu-theme-generate" data-theme="%1$s">%2$s</button> <span class="spinner" style="float:none;"></span>',
                     esc_attr( $stylesheet ),
                     esc_html__( 'Update Checksum', 'k-integrity-guard' )
                 ),
             );
         }
 
-        $table = new KIG_Third_Party_Themes_Table(
+        $table = new KINTGU_Third_Party_Themes_Table(
             array(
                 'items' => $items,
             )
@@ -371,14 +371,14 @@ class KIG_Settings {
         if (!current_user_can('manage_options')) {
             wp_send_json_error(['message' => __('Access denied.', 'k-integrity-guard')], 403);
         }
-        check_ajax_referer('kig_generate_checksum', 'nonce');
+        check_ajax_referer('kintgu_generate_checksum', 'nonce');
 
         $plugin_file = isset($_POST['plugin_file']) ? sanitize_text_field(wp_unslash($_POST['plugin_file'])) : '';
         if ('' === $plugin_file) {
             wp_send_json_error(['message' => __('Invalid plugin.', 'k-integrity-guard')], 400);
         }
 
-        $result = KIG_Utils::generate_plugin_checksum_json($plugin_file);
+        $result = KINTGU_Utils::generate_plugin_checksum_json($plugin_file);
         if (is_wp_error($result)) {
             wp_send_json_error(['message' => $result->get_error_message()]);
         }
@@ -397,14 +397,14 @@ class KIG_Settings {
         if (!current_user_can('manage_options')) {
             wp_send_json_error(['message' => __('Access denied.', 'k-integrity-guard')], 403);
         }
-        check_ajax_referer('kig_generate_checksum', 'nonce');
+        check_ajax_referer('kintgu_generate_checksum', 'nonce');
 
         $stylesheet = isset($_POST['stylesheet']) ? sanitize_text_field(wp_unslash($_POST['stylesheet'])) : '';
         if ('' === $stylesheet) {
             wp_send_json_error(['message' => __('Invalid theme.', 'k-integrity-guard')], 400);
         }
 
-        $result = KIG_Utils::generate_theme_checksum_json($stylesheet);
+        $result = KINTGU_Utils::generate_theme_checksum_json($stylesheet);
         if (is_wp_error($result)) {
             wp_send_json_error(['message' => $result->get_error_message()]);
         }
