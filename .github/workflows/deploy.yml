@@ -15,6 +15,7 @@ jobs:
         run: |
           grep -q "Version:  *${GITHUB_REF_NAME}$" k-integrity-guard.php
           grep -q "^Stable tag: ${GITHUB_REF_NAME}$" readme.txt
+          grep -q "const VERSION = '${GITHUB_REF_NAME}';" k-integrity-guard.php
       - uses: 10up/action-wordpress-plugin-deploy@stable
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
