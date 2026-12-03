@@ -8,3 +8,4 @@
 /.gitignore       export-ignore
 /.gitattributes   export-ignore
 /.distignore      export-ignore
+/.github          export-ignore
