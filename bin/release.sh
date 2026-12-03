@@ -1,7 +1,7 @@
 #!/bin/sh
 # Raises the plugin version, merges it into main through a pull request, and pushes the tag.
 # The tag push starts .github/workflows/deploy.yml, which publishes the release to WordPress.org SVN.
-# Before a bump, add a "= X.Y.Z =" changelog entry to readme.txt (it may be left uncommitted).
+# If readme.txt has no "= X.Y.Z =" changelog entry for a bump, it asks for the lines and adds one.
 # Enter the current version to release it without a bump. DRY_RUN=1 prints remote steps instead of running them.
 set -e
 cd "$(dirname "$0")/.."
@@ -27,7 +27,16 @@ new=${new:-$suggested}
 echo "$new" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || die "\"$new\" is not a version like 1.2.3."
 git rev-parse -q --verify "refs/tags/$new" >/dev/null && die "tag $new already exists."
 [ -z "$(git ls-remote --tags origin "refs/tags/$new")" ] || die "tag $new already exists on origin."
-grep -qx "= $new =" readme.txt || die "readme.txt has no \"= $new =\" changelog entry."
+entry=
+if ! grep -qx "= $new =" readme.txt; then
+	[ "$new" != "$current" ] || die "readme.txt has no \"= $new =\" changelog entry."
+	echo "Changelog for $new, one change per line (for example: Fix: ...). Empty line to finish:"
+	while read -r line && [ -n "$line" ]; do entry="$entry
+* ${line#\* }"
+	done
+	[ -n "$entry" ] || die "no changelog lines given."
+	entry="= $new =$entry"
+fi
 [ -n "$DRY_RUN" ] || gh secret list | grep -q '^SVN_PASSWORD' \
 	|| die "GitHub secret SVN_PASSWORD is missing: run gh secret set SVN_PASSWORD."
 
@@ -39,6 +48,10 @@ if [ "$new" != "$current" ]; then
 	# perl -pi works the same on macOS and Linux, unlike sed -i.
 	perl -pi -e "s/^( \* Version: *)\Q$current\E\$/\${1}$new/; s/const VERSION = '\Q$current\E';/const VERSION = '$new';/" k-integrity-guard.php
 	perl -pi -e "s/^Stable tag: *\Q$current\E\$/Stable tag: $new/" readme.txt
+	if [ -n "$entry" ]; then
+		ENTRY="$entry" perl -pi -e 's/^== Changelog ==\n/$&\n$ENV{ENTRY}\n/' readme.txt
+		grep -qx "= $new =" readme.txt || die "could not add the changelog entry: readme.txt has no \"== Changelog ==\" line."
+	fi
 	branch="release/$new"
 	git checkout -q -b "$branch"
 	git commit -qam "chore: release $new"
