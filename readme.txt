@@ -104,6 +104,7 @@ Its settings, scan history table, cached data and snapshots are removed.
 
 = 1.2.1 =
 * Fix: on a network activation, the History page of other sites failed until their first scan.
+* Fix: if the history table could not be created, it is created again on the next page load.
 * Fix: core files were reported missing on sites that move the content or themes folder.
 * Improvement: snapshots are stored in a folder with a random name.
 * Improvement: notices appear only on the dashboard, plugin, theme and update screens, and on the plugin's own pages.

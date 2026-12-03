@@ -67,4 +67,26 @@ class Test_KINTGU_DB extends WP_UnitTestCase {
 		$wpdb->query( "DROP TABLE IF EXISTS `{$new}`" );
 		// phpcs:enable
 	}
+
+	/** A failed table creation records no version, so the next load tries again. */
+	public function test_create_table_records_version_only_when_table_exists() {
+		global $wpdb;
+		// SHOW TABLES does not list the test suite's temporary tables.
+		remove_filter( 'query', array( $this, '_create_temporary_tables' ) );
+		remove_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+		$table = KINTGU_DB::get_table_name();
+		$wpdb->query( "DROP TABLE IF EXISTS `{$table}`" ); // phpcs:ignore WordPress.DB
+		delete_option( KINTGU_DB::DB_VERSION_OPTION );
+
+		add_filter( 'dbdelta_create_queries', '__return_empty_array' );
+		KINTGU_DB::create_table();
+		$this->assertFalse( get_option( KINTGU_DB::DB_VERSION_OPTION ) );
+
+		remove_filter( 'dbdelta_create_queries', '__return_empty_array' );
+		KINTGU_DB::maybe_upgrade();
+		$this->assertSame( KINTGU_DB::DB_VERSION, get_option( KINTGU_DB::DB_VERSION_OPTION ) );
+
+		delete_option( KINTGU_DB::DB_VERSION_OPTION );
+		$wpdb->query( "DROP TABLE IF EXISTS `{$table}`" ); // phpcs:ignore WordPress.DB
+	}
 }
