@@ -10,7 +10,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check tag matches plugin version
         run: |
           grep -q "Version:  *${GITHUB_REF_NAME}$" k-integrity-guard.php
